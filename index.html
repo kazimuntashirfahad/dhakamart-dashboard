@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DhakaMart 2024: Delivery &amp; Satisfaction Dashboard</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1b2430;--mute:#667085;--bd:#e4e7ec;--acc:#2563eb;--good:#16a34a;--bad:#dc2626;--warn:#f59e0b;--bar:#dbeafe}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1420;--card:#171e2e;--tx:#e8ecf4;--mute:#98a2b3;--bd:#263046;--acc:#60a5fa;--bar:#1e3a5f}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx);line-height:1.5}
+header{padding:28px 20px 8px;max-width:1100px;margin:auto}h1{margin:0;font-size:1.7rem}header p{color:var(--mute);margin:4px 0}
+main{max-width:1100px;margin:auto;padding:12px 20px 40px}
+.grid{display:grid;gap:14px}.kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.two{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px}
+.kpi b{display:block;font-size:1.7rem}.kpi span{color:var(--mute);font-size:.85rem}
+h2{font-size:1.1rem;margin:26px 0 10px}h3{margin:0 0 10px;font-size:1rem}
+.row{display:grid;grid-template-columns:92px 1fr 64px;gap:8px;align-items:center;margin:6px 0;font-size:.85rem}
+.track{background:var(--bar);border-radius:6px;height:16px;overflow:hidden}.fill{height:100%;border-radius:6px}
+.note{color:var(--mute);font-size:.82rem;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--bd)}th:first-child,td:first-child{text-align:left}
+th{cursor:pointer;color:var(--mute);font-weight:600}
+ul{padding-left:18px;margin:6px 0}li{margin:4px 0}
+.tabs button{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:5px 12px;border-radius:20px;cursor:pointer;margin-right:6px}
+.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+svg{width:100%;height:auto}svg text{fill:var(--mute);font-size:11px}
+footer{text-align:center;color:var(--mute);font-size:.8rem;padding:20px}a{color:var(--acc)}
+</style>
+</head>
+<body>
+<header>
+<h1>DhakaMart 2024: Delivery &amp; Customer Satisfaction</h1>
+<p>Final project, AI-Assisted Data Analysis with Python &amp; Jupyter · University of Dhaka, IIT · by Kazi Muntashir Fahad</p>
+<p><a href="Kazi_Muntashir_Fahad.ipynb">Open the full notebook</a></p>
+</header>
+<main>
+<div class="grid kpis" id="kpis"></div>
+
+<h2>Key finding: slow delivery drives low ratings</h2>
+<div class="grid two">
+ <div class="card"><h3>% positive ratings (4–5) by delivery time</h3><div id="band"></div><p class="note">Correlation between delivery days and rating: r = −0.74. Tipping point ≈ 6 days (79% positive at or below, 16% above).</p></div>
+ <div class="card"><h3>Delivery distribution (days)</h3><div id="hist"></div><p class="note">28.6% of orders with known delivery time took more than 7 days.</p></div>
+</div>
+
+<h2>City explorer</h2>
+<div class="card">
+ <div class="tabs" id="tabs"></div>
+ <div id="city" style="margin-top:12px"></div>
+ <p class="note">Khulna, Rajshahi, Barishal and Rangpur hold 29% of orders but 75% of all 1–2 star ratings.</p>
+</div>
+
+<h2>City table (click a header to sort)</h2>
+<div class="card" style="overflow-x:auto"><table id="ct"></table></div>
+
+<h2>Monthly trend, 2024</h2>
+<div class="card"><div id="line"></div><p class="note">Not seasonal: delivery stayed at 5.2–6.0 days and rating at 3.40–3.68 all year.</p></div>
+
+<h2>Category, payment &amp; membership</h2>
+<div class="grid two">
+ <div class="card"><h3>Product category</h3><table id="cat"></table><p class="note">Electronics is slowest (7.2 days) and lowest-rated (3.09).</p></div>
+ <div class="card"><h3>Payment method &amp; membership</h3><table id="pay"></table><p class="note">Barely affect ratings. Members don't get faster delivery.</p></div>
+</div>
+
+<h2>Prediction model (predicting a positive rating)</h2>
+<div class="grid two">
+ <div class="card"><h3>Model comparison (test set)</h3><table id="mod"></table><p class="note">Logistic Regression chosen. Review text excluded because it leaks the answer.</p></div>
+ <div class="card"><h3>Strongest coefficients (standardised)</h3><div id="coef"></div><p class="note">Delivery days alone gets 75.2% accuracy; all features 78.1%.</p></div>
+</div>
+
+<h2>Review text analysis</h2>
+<div class="grid two">
+ <div class="card"><h3>What negative reviews (1–2★) complain about</h3><div id="theme"></div></div>
+ <div class="card"><h3>Data cleaning summary</h3>
+  <ul><li>1,514 rows → 1,484 rows (14 duplicates, 16 bad price/quantity rows removed)</li>
+  <li>Fixed labels in city, gender, payment, membership</li><li>Parsed 3 mixed date formats; converted "Tk 41,863" to numbers</li>
+  <li>19 impossible delivery times (35–81 days) set to missing</li><li>Added order_value, order_month, positive_rating</li></ul></div>
+</div>
+
+<h2>Recommendations</h2>
+<div class="card"><ul>
+<li>Set a 6-day delivery standard and track it monthly.</li>
+<li>Fix Khulna, Rajshahi, Barishal and Rangpur first with a regional hub or partner courier.</li>
+<li>Prioritise shipping for Electronics.</li>
+<li>Use the model to flag orders likely to get poor ratings and contact those customers proactively.</li>
+<li>Enforce standard data entry (dropdowns, one date format, numeric prices).</li>
+<li>Review the Plus membership offer, since members get no faster delivery.</li></ul></div>
+</main>
+<footer>Dataset provided by University of Dhaka IIT for training/exam use. Figures come from the notebook outputs.</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const city=[["Dhaka",570,3.23,3,4.23,85.1,10179938.55],["Gazipur",171,4.28,4,3.88,66.7,3483164.15],["Chattogram",192,6.20,6,3.53,55.4,4559802.15],["Sylhet",123,7.03,7,3.27,39.8,1809907.65],["Khulna",104,8.07,8,2.79,19.6,1887499.75],["Rajshahi",97,8.19,8,2.72,13.5,1725365.70],["Barishal",88,9.31,9,2.51,15.9,1720676.85],["Rangpur",139,9.45,10,2.36,8.9,2636346.65]];
+const col=p=>p>=60?'var(--good)':p>=30?'var(--warn)':'var(--bad)';
+const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:0});
+// KPIs
+[["1,484","Clean orders (from 1,514)"],["5.6 days","Avg delivery"],["3.54 / 5","Avg rating"],["৳28.0M","Total revenue"],["−0.74","Delivery vs rating correlation"],["78%","Model accuracy (baseline 55%)"]]
+.forEach(k=>$('kpis').insertAdjacentHTML('beforeend',`<div class="card kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`));
+// bars helper
+function bars(el,data,max,fmtv,colf){$(el).innerHTML=data.map(d=>`<div class="row"><span>${d[0]}</span><div class="track"><div class="fill" style="width:${d[1]/max*100}%;background:${colf?colf(d):'var(--acc)'}"></div></div><b>${fmtv(d[1])}</b></div>`).join('')}
+bars('band',[["1–3 days",93.4],["4–6 days",68.2],["7–9 days",20.7],["10–15 days",2.4]],100,v=>v+'%',d=>col(d[1]));
+// histogram (SVG)
+const h=[80,112,174,195,166,134,139,141,120,79,44,11,3,0,1];
+(()=>{const W=420,H=190,m=22,bw=(W-m)/h.length,mx=200;let s=`<svg viewBox="0 0 ${W} ${H}">`;
+h.forEach((v,i)=>{const bh=v/mx*(H-40);s+=`<rect x="${m+i*bw+2}" y="${H-24-bh}" width="${bw-4}" height="${bh}" rx="2" fill="var(--acc)"><title>${i+1} days: ${v} orders</title></rect><text x="${m+i*bw+bw/2}" y="${H-8}" text-anchor="middle">${i+1}</text>`});
+s+=`<text x="${W/2}" y="12" text-anchor="middle">Orders per delivery day (hover for counts)</text></svg>`;$('hist').innerHTML=s})();
+// city tabs
+const metrics={"Avg delivery (days)":[2,12,v=>v.toFixed(1),c=>'var(--acc)'],"% positive":[5,100,v=>v+'%',c=>col(c[5])],"Avg rating":[4,5,v=>v.toFixed(2),c=>col(c[5])],"Orders":[1,600,v=>v,c=>'var(--acc)']};
+function showCity(k){const [i,mx,f,cf]=metrics[k];$('city').innerHTML=city.map(c=>`<div class="row"><span>${c[0]}</span><div class="track"><div class="fill" style="width:${c[i]/mx*100}%;background:${cf(c)}"></div></div><b>${f(c[i])}</b></div>`).join('');
+document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.textContent===k))}
+Object.keys(metrics).forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>showCity(k);$('tabs').appendChild(b)});showCity("Avg delivery (days)");
+// sortable city table
+let rows=city.slice(),dir=1;const heads=["City","Orders","Avg delivery","Median delivery","Avg rating","% positive","Revenue (৳)"];
+function drawCT(){$('ct').innerHTML='<tr>'+heads.map((x,i)=>`<th data-i="${i}">${x}</th>`).join('')+'</tr>'+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}%</td><td>${fmt(r[6])}</td></tr>`).join('');
+document.querySelectorAll('#ct th').forEach(t=>t.onclick=()=>{const i=+t.dataset.i;dir=-dir;rows.sort((a,b)=>(a[i]>b[i]?1:-1)*dir);drawCT()})}drawCT();
+// monthly line chart
+const mo=[[110,5.94,3.40],[122,5.72,3.53],[128,5.66,3.61],[122,5.50,3.63],[126,5.98,3.42],[122,5.63,3.48],[135,5.50,3.52],[131,5.71,3.52],[118,5.61,3.67],[141,5.55,3.58],[120,5.21,3.68],[109,5.66,3.46]];
+(()=>{const W=640,H=240,l=36,r=36,t=20,b=26,x=i=>l+i*(W-l-r)/11,yd=v=>t+(10-v)/10*(H-t-b),yr=v=>t+(5-v)/4*(H-t-b);
+const path=(f,k)=>mo.map((d,i)=>(i?'L':'M')+x(i)+','+f(d[k])).join(' ');
+let s=`<svg viewBox="0 0 ${W} ${H}"><path d="${path(yd,1)}" fill="none" stroke="var(--bad)" stroke-width="2.5"/><path d="${path(yr,2)}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`;
+mo.forEach((d,i)=>{s+=`<circle cx="${x(i)}" cy="${yd(d[1])}" r="4" fill="var(--bad)"><title>M${i+1}: ${d[1]} days</title></circle><circle cx="${x(i)}" cy="${yr(d[2])}" r="4" fill="var(--acc)"><title>M${i+1}: rating ${d[2]}</title></circle><text x="${x(i)}" y="${H-8}" text-anchor="middle">${['J','F','M','A','M','J','J','A','S','O','N','D'][i]}</text>`});
+s+=`<text x="2" y="14" fill="var(--bad)" style="fill:var(--bad)">Avg delivery days (0–10)</text><text x="${W-2}" y="14" text-anchor="end" style="fill:var(--acc)">Avg rating (1–5)</text></svg>`;$('line').innerHTML=s})();
+// tables
+const tbl=(id,head,rws)=>$(id).innerHTML='<tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr>'+rws.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
+tbl('cat',["Category","Orders","Delivery","Rating","Avg order ৳"],[["Groceries",364,4.40,3.87,"1,392"],["Beauty",160,5.16,3.69,"3,700"],["Sports",160,5.50,3.67,"8,598"],["Fashion",353,5.65,3.55,"5,957"],["Home & Living",178,6.40,3.28,"12,576"],["Electronics",269,7.15,3.09,"78,763"]]);
+tbl('pay',["Group","Orders","Delivery","Rating"],[["Card",282,5.81,3.51],["Cash on Delivery",303,5.29,3.67],["Nagad",347,5.56,3.53],["bKash",552,5.79,3.50],["Member",522,5.50,3.59],["Non-member",962,5.71,3.52]]);
+tbl('mod',["Model","Acc.","Prec.","Recall","F1","AUC"],[["Baseline",.548,.548,1,.708,.5],["Logistic Reg.",.781,.795,.811,.803,.853],["Random Forest",.785,.804,.804,.804,.848]]);
+// coefficients diverging bars
+const co=[["delivery_days",-1.562],["city_Rangpur",-.737],["city_Rajshahi",-.648],["city_Khulna",-.537],["city_Barishal",-.315],["cat_Fashion",-.284],["cat_Groceries",.354],["gender_Unknown",.353],["city_Chattogram",.792],["city_Dhaka",.964]];
+$('coef').innerHTML=co.map(c=>{const w=Math.abs(c[1])/1.6*50;return `<div class="row" style="grid-template-columns:120px 1fr 48px"><span>${c[0]}</span><div class="track" style="position:relative"><div class="fill" style="position:absolute;${c[1]<0?'right':'left'}:50%;width:${w}%;background:${c[1]<0?'var(--bad)':'var(--good)'}"></div></div><b>${c[1]}</b></div>`}).join('');
+bars('theme',[["Product quality",29.3],["Delivery delay",26.8],["Wrong item",13.1],["Damaged pkg",11.6],["Cust. service",11.6],["Value for money",7.6]],30,v=>v+'%',()=>'var(--bad)');
+</script>
+</body>
+</html>
