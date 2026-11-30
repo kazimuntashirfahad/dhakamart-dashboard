@@ -2,7 +2,7 @@
 
 Final project for **AI-Assisted Data Analysis with Python & Jupyter Notebook** (University of Dhaka, IIT).
 
-**Live dashboard:** `https://<your-username>.github.io/<repo-name>/`
+**Live dashboard:** https://kazimuntashirfahad.github.io/dhakamart-dashboard/
 
 ## What's inside
 | File | Purpose |
